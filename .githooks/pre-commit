@@ -1,0 +1,6 @@
+#!/bin/sh
+
+repo_root="$(git rev-parse --show-toplevel)" || exit 2
+cd "$repo_root" || exit 2
+
+exec conda run --no-capture-output -n quspin python scripts/check_protected_paths.py --staged
