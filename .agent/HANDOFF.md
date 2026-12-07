@@ -1,6 +1,6 @@
 # Grace Gamma I handoff
 
-## Next task: refine two clean coupling windows at L=26 and 28
+## Completed fine-grid extension at L=26 and 28
 
 The clean projected-state fine grids are complete for L=18, 20, 22, and 24. Extend both grids to L=26 and 28 using the same OBC Hamiltonian, \(H=H_{\mathrm{PXP}}+\lambda V_2\), with unit PXP amplitude and the raw distance-two PXPZ operator. Use even inversion at L=26 (D=159,094) and odd inversion at L=28 (D=415,715), following \(I=-(-1)^{L/2}\).
 
@@ -24,10 +24,25 @@ The clean projected-state fine grids are complete for L=18, 20, 22, and 24. Exte
 
 3. For each coupling, normalize the projection of the clean \(\Gamma_I\) into the instantaneous zero space. Plot the half-chain entropy fraction \((S_A(\lambda)-S_A(0))/(S_{\mathrm{ref}}(\lambda)-S_A(0))\), where \(S_{\mathrm{ref}}\) is the median entropy of eight seeded random vectors projected into that same zero space. The driver reproduces the reference seeds `61201 + L`. Keep the clean-grid comparison free of disorder and smoothing.
 4. Check each run summary for completion and verify the expected D, inversion, finite entropy and eight finite reference entropies per point. Check the kernel and tangent residuals against the driver's criteria. Confirm exactly 21 distinct couplings in each window per size after merging by signed coupling. If solver or environment versions change, repeat a cached point at each size to check compatibility, for example \(-0.075\) or \(+0.05\).
+   Save the projected-state fidelity susceptibility `chi` (the squared norm of the normalized-state tangent) alongside entropy for every new and reused signed coupling and the zero-coupling anchor. Preserve `fidelity`, `chi_outside`, and `ref_chi_outside` in the merged JSON. Include `chi` in the compact CSV and verify finite, nonnegative values and matching signed-coupling coverage in both exports. The coarse sweep JSON already contains these fields. The coarse entropy CSV omits susceptibility.
+
 5. Plot points and residuals for each window. Refit the same families as the L=18–24 baseline, using four contiguous coupling blocks for held-out validation. For the negative window, the earlier lowest pooled held-out RMSE was 0.00395 for \(A_L\exp[37.66(|\lambda|-0.075)]\). For the positive window, it was 0.00290 for \(A_L(\lambda/0.05)^{2.7578}\). The separate-parameter versions scored close to the shared versions. Compare predictive errors and residuals at L=26 and 28, including the vicinity of the clean L=22 bump near \(-0.0925\). Treat these as local fits on different coupling intervals.
 6. Record job IDs, wall times, MaxRSS, code revision, environment, coverage, and result paths here. Keep the raw job outputs on scratch and sync the compact comparison data and plots through Git.
 
-The larger fine-grid runs are pending.
+The fine-grid run was submitted from branch head `28dd7c0` with the local `fine_grid.py` and `fine_grid.slurm` workflow. The two production arrays run in sequence with a five-task throttle.
+
+| Stage | L=26 | L=28 |
+| --- | --- | --- |
+| Pilot | `20814788` at -0.0925 | `20814789` at +0.0525 |
+| Remaining 31 couplings | `20814792` | `20814793` |
+
+Both pilots, all 62 array tasks, and collector `20814794` completed with exit code `0:0` on December 5, 2026. The L=26 pilot took 8m 07s and peaked at 12.1 GiB. The L=28 pilot took 2h 22m 31s and peaked at 73.3 GiB. Runs used the validated scratch `quspin` environment and Grace oneMKL 2025.2.0. Pilot check `20814795` and terminal check `20814797` recorded the Slurm snapshots under `log/`.
+
+The collector verified 21 signed points per window at each size. The JSON and CSV agree on entropy and fidelity susceptibility `chi` for all 86 rows, including the two zero-coupling anchors and 64 new points. The JSON also retains fidelity and the outside-kernel susceptibility fields. The PDF contains unsmoothed entropy fractions and held-out residuals. The lowest pooled held-out RMSE across L=18–28 was 0.00423 for the negative-window exponential and 0.00297 for the positive-window power law, both with separate parameters per size.
+
+[Results JSON](../res/surace_gamma_i_obc/fine-20814792-20814793/results.json) · [Results CSV](../res/surace_gamma_i_obc/fine-20814792-20814793/results.csv) · [Comparison PDF](../res/surace_gamma_i_obc/fine-20814792-20814793/comparison.pdf)
+
+The compact exports and workflow are tracked in Git. Raw results and scheduler logs remain on Grace scratch.
 
 ## Completed coarse Grace sweep
 
